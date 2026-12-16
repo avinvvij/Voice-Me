@@ -1,0 +1,49 @@
+{
+  "name": "voice-me",
+  "version": "0.1.0",
+  "description": "Offline dictation for macOS",
+  "author": "Voice Me",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "build:web": "node scripts/build.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "build": "npm run build:web && npm run build:native",
+    "typecheck": "tsc --noEmit",
+    "start": "electron .",
+    "package:mac": "install-electron && npm run build && electron-builder --mac dir --arm64 && node scripts/sign-local.mjs"
+  },
+  "dependencies": {
+    "node-llama-cpp": "3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  },
+  "build": {
+    "appId": "com.maxscripts.voiceme",
+    "productName": "Voice Me",
+    "electronDist": "node_modules/electron/dist",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "package.json"],
+    "asarUnpack": ["**/*.node", "**/node_modules/@node-llama-cpp/**/*", "**/node_modules/node-llama-cpp/bins/**/*"],
+    "extraResources": [{ "from": "bin", "to": "bin" }],
+    "npmRebuild": false,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/VoiceMe.icns",
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Voice Me records your microphone while you dictate."
+      }
+    }
+  }
+}

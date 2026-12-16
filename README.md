@@ -1,0 +1,33 @@
+# Voice Me
+
+Voice Me is an offline dictation app for Apple Silicon Macs. The Electron settings window controls the shortcut, microphone, language, model downloads, automatic paste, and vocabulary.
+
+## Run the app
+
+On an Apple Silicon Mac with Node.js 22.12 or newer, CMake, and Xcode command-line tools:
+
+```sh
+npm ci
+npm run package:mac
+open --env ELECTRON_RUN_AS_NODE= 'release/mac-arm64/Voice Me.app'
+```
+
+The build produces a locally signed macOS app. You can also open it from Finder. For permission tests, launch the app bundle this way so macOS identifies Voice Me as the requester. For UI development, run `npm run build` once, then `npm start`.
+
+1. In **Models**, download a Whisper model. Voice Me suggests one based on the Mac’s memory. Choose **Use model** to switch between installed models, and **Delete** to free disk space by removing an unused model. Download **Qwen3 4B Instruct** if you want optional cleanup. To delete Qwen later, first turn off transcript cleanup under **Dictation**.
+2. In **Dictation**, allow Microphone access. Enable Accessibility in macOS System Settings to use automatic paste. If macOS asks you to relaunch after enabling it, quit Voice Me from the menu bar and reopen it.
+3. Place the cursor in an editable field. Hold **⌥ ⇧ Space**, speak, and release. Change the shortcut in Settings if another app uses that combination.
+4. If the app or focused field changes during dictation, use **Copy** in Voice Me. Voice Me requires the original field to be verifiable before attempting to paste.
+
+If Accessibility shows Voice Me as enabled after an app rebuild but Voice Me still requests it, remove the old Voice Me entry from **Privacy & Security → Accessibility**, then reopen Voice Me and click **Enable**. Local ad-hoc signing ties each build to a separate code signature. To remove only Voice Me's stale entry from Terminal, run `tccutil reset Accessibility com.maxscripts.voiceme`.
+
+Model files and settings live under `~/Library/Application Support/Voice Me`. Model downloads are checksum-verified. The microphone is captured for the duration of a dictation only. Audio stays in memory, and the last transcript remains in memory until Voice Me quits. Model execution does not require an internet connection, API key, or local HTTP server.
+
+## Build layout
+
+- `src/` contains the Electron main process, React settings, recording overlay, and audio capture.
+- `native/MacBridge.swift` registers the hold-to-talk shortcut and handles paste into the original macOS app.
+- `native/whisper.cpp` runs Whisper with Metal and keeps the model loaded across recordings.
+- `src/cleanup.ts` runs the optional Qwen model in a separate Electron utility process.
+
+Use `npm run typecheck` for TypeScript checks. Recording is capped at two minutes per shortcut hold.

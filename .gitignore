@@ -1,0 +1,6 @@
+node_modules/
+dist/
+bin/
+.native-build/
+release/
+.DS_Store
