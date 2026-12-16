@@ -39,7 +39,7 @@ The build produces a locally signed macOS app. You can also open it from Finder.
 1. In **Models**, download a Whisper model. Voice Me suggests one based on the Mac’s memory. Choose **Use model** to switch between installed models, and **Delete** to free disk space by removing an unused model. Download **Qwen3 4B Instruct** if you want optional cleanup. To delete Qwen later, first turn off transcript cleanup under **Dictation**.
 2. In **Dictation**, allow Microphone access. Enable Accessibility in macOS System Settings to use automatic paste. If macOS asks you to relaunch after enabling it, quit Voice Me from the menu bar and reopen it.
 3. Place the cursor in an editable field. Hold **⌥ ⇧ Space**, speak, and release. Change the shortcut in Settings if another app uses that combination.
-4. If the app or focused field changes during dictation, use **Copy** in Voice Me. Voice Me requires the original field to be verifiable before attempting to paste.
+4. Keep the cursor in the same field while Voice Me transcribes. If an app does not expose the starting field through Accessibility, Voice Me can paste at the current cursor in the original app. Use **Copy** in Voice Me if automatic paste fails.
 
 If Accessibility shows Voice Me as enabled after an app rebuild but Voice Me still requests it, remove the old Voice Me entry from **Privacy & Security → Accessibility**, then reopen Voice Me and click **Enable**. Local ad-hoc signing ties each build to a separate code signature. To remove only Voice Me's stale entry from Terminal, run `tccutil reset Accessibility com.maxscripts.voiceme`.
 

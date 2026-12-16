@@ -20,12 +20,19 @@ func emit(_ message: [String: Any]) {
     FileHandle.standardOutput.write(data)
 }
 
-func focusedElement(_ pid: pid_t) -> AXUIElement? {
+func focusedElement(in root: AXUIElement) -> AXUIElement? {
     var value: CFTypeRef?
-    let app = AXUIElementCreateApplication(pid)
-    guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &value) == .success,
+    guard AXUIElementCopyAttributeValue(root, kAXFocusedUIElementAttribute as CFString, &value) == .success,
           let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
     return (value as! AXUIElement)
+}
+
+func focusedElement(_ pid: pid_t) -> AXUIElement? {
+    if let element = focusedElement(in: AXUIElementCreateApplication(pid)) { return element }
+    var focusedPID: pid_t = 0
+    guard let element = focusedElement(in: AXUIElementCreateSystemWide()),
+          AXUIElementGetPid(element, &focusedPID) == .success, focusedPID == pid else { return nil }
+    return element
 }
 
 func secureField(_ element: AXUIElement) -> Bool {
@@ -50,9 +57,16 @@ func paste(_ text: String, token: Int) -> String? {
           NSWorkspace.shared.frontmostApplication?.processIdentifier == target.pid else {
         return "The active app changed. Copy the transcript from Voice Me."
     }
-    guard let current = focusedElement(target.pid), !secureField(current),
-          target.element.map({ CFEqual($0, current) }) == true else {
+    let current = focusedElement(target.pid)
+    guard current.map(secureField) != true else {
+        return "Voice Me cannot paste into a secure field. Copy the transcript from Voice Me."
+    }
+    // Some editors do not expose a focused element. In that case the paste is scoped to the original app.
+    if let original = target.element, current.map({ CFEqual(original, $0) }) != true {
         return "Voice Me could not verify the original text field. Copy the transcript from Voice Me."
+    }
+    guard NSWorkspace.shared.frontmostApplication?.processIdentifier == target.pid else {
+        return "The active app changed. Copy the transcript from Voice Me."
     }
     guard let source = CGEventSource(stateID: .combinedSessionState),
           let down = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),

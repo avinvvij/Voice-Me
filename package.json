@@ -1,6 +1,6 @@
 {
   "name": "voice-me",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline dictation for macOS",
   "author": "Voice Me",
   "private": true,
@@ -33,10 +33,26 @@
     "appId": "com.maxscripts.voiceme",
     "productName": "Voice Me",
     "electronDist": "node_modules/electron/dist",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "package.json", "!**/node_modules/cmake-js/**", "!**/node_modules/tar/**"],
-    "asarUnpack": ["**/*.node", "**/node_modules/@node-llama-cpp/**/*", "**/node_modules/node-llama-cpp/bins/**/*"],
-    "extraResources": [{ "from": "bin", "to": "bin" }],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "!**/node_modules/cmake-js/**",
+      "!**/node_modules/tar/**"
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/@node-llama-cpp/**/*",
+      "**/node_modules/node-llama-cpp/bins/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      }
+    ],
     "npmRebuild": false,
     "mac": {
       "category": "public.app-category.productivity",
