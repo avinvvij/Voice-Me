@@ -12,7 +12,8 @@
     "build": "npm run build:web && npm run build:native",
     "typecheck": "tsc --noEmit",
     "start": "electron .",
-    "package:mac": "install-electron && npm run build && electron-builder --mac dir --arm64 && node scripts/sign-local.mjs"
+    "package:mac": "install-electron && npm run build && electron-builder --mac dir --arm64 && node scripts/sign-local.mjs",
+    "package:mac:release": "node scripts/package-mac-release.mjs"
   },
   "dependencies": {
     "node-llama-cpp": "3.22.4"

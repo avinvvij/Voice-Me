@@ -31,3 +31,13 @@ Model files and settings live under `~/Library/Application Support/Voice Me`. Mo
 - `src/cleanup.ts` runs the optional Qwen model in a separate Electron utility process.
 
 Use `npm run typecheck` for TypeScript checks. Recording is capped at two minutes per shortcut hold.
+
+## Package for GitHub Releases
+
+Install a [Developer ID Application signing identity](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) and its private key in your macOS Keychain. Store Apple notarization credentials locally with `xcrun notarytool store-credentials voice-me-notary`.
+
+```sh
+npm run package:mac:release
+```
+
+The command builds the Apple Silicon app with Hardened Runtime, submits the app and DMG for notarization, and verifies both stapled tickets. It puts the DMG and `SHA256SUMS.txt` under `release/v<version>-standard/`. Attach those files to the GitHub release for the matching version after the checks pass. Users download the models on first setup.
