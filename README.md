@@ -2,6 +2,28 @@
 
 Voice Me is an offline dictation app for Apple Silicon Macs. The Electron settings window controls the shortcut, microphone, language, model downloads, automatic paste, and vocabulary.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dictation-dark.png">
+  <img alt="Voice Me Dictation settings" src="docs/screenshots/dictation-light.png" width="640">
+</picture>
+
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/models-dark.png">
+        <img alt="Models tab with Whisper and Qwen downloads" src="docs/screenshots/models-light.png">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vocabulary-dark.png">
+        <img alt="Vocabulary tab" src="docs/screenshots/vocabulary-light.png">
+      </picture>
+    </td>
+  </tr>
+</table>
+
 ## Run the app
 
 On an Apple Silicon Mac with Node.js 22.12 or newer, CMake, and Xcode command-line tools:
