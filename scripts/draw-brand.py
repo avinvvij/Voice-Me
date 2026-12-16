@@ -29,7 +29,7 @@ def app_icon() -> Image.Image:
     size = 1024
     tile = Image.new("RGBA", (size, size))
     gradient = ImageDraw.Draw(tile)
-    stops = ((99, 76, 181), (51, 41, 104), (28, 24, 55))
+    stops = ((52, 118, 214), (28, 62, 128), (14, 28, 58))
     for y in range(size):
         position = y / (size - 1) * 2
         index = min(1, int(position))
@@ -39,14 +39,14 @@ def app_icon() -> Image.Image:
 
     texture = Image.new("RGBA", (size, size))
     draw = ImageDraw.Draw(texture)
-    draw.rounded_rectangle((108, 108, 916, 916), radius=188, outline=(208, 188, 255, 98), width=4)
-    draw.rounded_rectangle((119, 119, 905, 905), radius=177, outline=(239, 215, 255, 35), width=2)
+    draw.rounded_rectangle((108, 108, 916, 916), radius=188, outline=(176, 208, 255, 98), width=4)
+    draw.rounded_rectangle((119, 119, 905, 905), radius=177, outline=(214, 232, 255, 35), width=2)
 
     alpha = Image.new("L", (size, size))
     ImageDraw.Draw(alpha).rounded_rectangle((108, 108, 916, 916), radius=188, fill=255)
     tile.putalpha(alpha)
     tile.alpha_composite(texture)
-    tile.alpha_composite(signal(size, 246, (248, 239, 255, 255)))
+    tile.alpha_composite(signal(size, 246, (240, 247, 255, 255)))
     return tile
 
 

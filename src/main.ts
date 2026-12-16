@@ -161,7 +161,7 @@ function showSettings() {
 }
 
 function settingsBackground() {
-  return nativeTheme.shouldUseDarkColors ? '#15151c' : '#f6f6fa';
+  return nativeTheme.shouldUseDarkColors ? '#121720' : '#f4f7fb';
 }
 
 function updateTray() {
