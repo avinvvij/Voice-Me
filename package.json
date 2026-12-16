@@ -34,7 +34,7 @@
     "productName": "Voice Me",
     "electronDist": "node_modules/electron/dist",
     "directories": { "output": "release" },
-    "files": ["dist/**/*", "package.json"],
+    "files": ["dist/**/*", "package.json", "!**/node_modules/cmake-js/**", "!**/node_modules/tar/**"],
     "asarUnpack": ["**/*.node", "**/node_modules/@node-llama-cpp/**/*", "**/node_modules/node-llama-cpp/bins/**/*"],
     "extraResources": [{ "from": "bin", "to": "bin" }],
     "npmRebuild": false,
