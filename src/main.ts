@@ -197,13 +197,23 @@ function warmWhisper(model: WhisperModel) {
   return whisper;
 }
 
-function polish(text: string, vocabulary: string): Promise<string> {
+function cleanupWorker() {
   if (!cleanup) {
     const process = utilityProcess.fork(join(dist, 'cleanup.mjs'), [], { serviceName: 'Voice Me Cleanup' });
     process.once('exit', () => { if (cleanup === process) cleanup = undefined; });
     cleanup = process;
   }
-  const worker = cleanup;
+  return cleanup;
+}
+
+// Load Qwen ahead of the first dictation so the first cleanup doesn't pay for the model load.
+function warmCleanup() {
+  if (quitting || !state.settings.cleanup || !state.models.qwen.ready || state.models.qwen.deleting) return;
+  cleanupWorker().postMessage({ warm: true, path: modelPath('qwen') });
+}
+
+function polish(text: string, vocabulary: string): Promise<string> {
+  const worker = cleanupWorker();
   const id = ++cleanupId;
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -267,6 +277,7 @@ function onHotkey(event: 'up' | 'down', token: number) {
     return;
   }
   warmWhisper(whisperModel);
+  warmCleanup();
   active = { token, settings: { ...state.settings }, stopping: false };
   phase('recording', 'Listening');
   captureWindow.webContents.send('capture', { action: 'start', token, deviceId: active.settings.deviceId });
@@ -403,6 +414,7 @@ function wireIPC() {
         await previousWorker?.close();
         if (!quitting && !whisper) warmWhisper(next.whisperModel);
       }
+      if (change.cleanup === true) warmCleanup();
       if (change.appearance) nativeTheme.themeSource = next.appearance;
       if (change.hotkey) state.hotkeyError = '';
       updateTray();
@@ -449,6 +461,7 @@ function wireIPC() {
       });
       status.ready = true;
       if (id === state.settings.whisperModel && !updatingSettings && !quitting) warmWhisper(id);
+      if (id === 'qwen') warmCleanup();
     } catch (error) {
       status.error = errorMessage(error);
     } finally {
@@ -545,6 +558,7 @@ if (!app.requestSingleInstanceLock()) {
     }
     void refreshPermissions();
     if (state.models[state.settings.whisperModel].ready && !whisper) warmWhisper(state.settings.whisperModel);
+    warmCleanup();
     if (!settingsWindow) showSettings();
   }).catch(error => {
     console.error(error);

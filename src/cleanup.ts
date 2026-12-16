@@ -9,9 +9,17 @@ const load = async (modelPath: string) => {
 let loaded: ReturnType<typeof load> | undefined;
 const port = process.parentPort;
 port.on('message', async ({ data }) => {
-  const { id, path, text, vocabulary } = data as {
-    id: number; path: string; text: string; vocabulary: string;
+  const { id, path, text, vocabulary, warm } = data as {
+    id: number; path: string; text: string; vocabulary: string; warm?: boolean;
   };
+  if (warm) {
+    const loading = loaded ??= load(path);
+    loading.catch(error => {
+      if (loaded === loading) loaded = undefined;
+      console.error('Cleanup warm-up:', error instanceof Error ? error.message : String(error));
+    });
+    return;
+  }
   try {
     loaded ??= load(path);
     const context = await loaded;
